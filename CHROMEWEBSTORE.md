@@ -17,7 +17,7 @@ Single source of truth for Chrome Web Store listing metadata, permissions justif
 | **Developer Name** | Sojib RD |
 | **Developer Email** | (add your email) |
 | **Website** | (add your website or GitHub repo) |
-| **Privacy Policy URL** | (optional — not required, the extension uses no sensitive permissions) |
+| **Privacy Policy URL** | https://github.com/sojibrd/skipstream/blob/master/PRIVACY.md |
 | **Support Email** | (add support email) |
 
 ---
@@ -84,7 +84,7 @@ Every permission and host permission must have a specific, plain-English reason 
 - No third-party requests of any kind
 
 ### Privacy Policy
-A privacy policy is **not required** — the extension requests no sensitive permissions (only `storage` and `scripting`, the latter limited to youtube.com and music.youtube.com), collects no personal data, and makes no network requests. If you publish one anyway, it should state that no personal data is collected, explain the two local storage values (`enabled`, `skipCount`), and confirm nothing is transmitted to any server.
+Published as [`PRIVACY.md`](PRIVACY.md) at https://github.com/sojibrd/skipstream/blob/master/PRIVACY.md. Paste that URL into the dashboard's privacy policy field. It states that no personal data is collected, explains the two local storage values (`enabled`, `skipCount`), and confirms nothing is transmitted to any server. Keep it in step with the Privacy & Data Use section above.
 
 ---
 

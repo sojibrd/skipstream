@@ -66,7 +66,7 @@ YouTube and YouTube Music tabs that are already open pick up the new version on 
 
 ## Privacy
 
-The extension sends no data anywhere. It stores only two values in Chrome's local extension storage: whether skipping is on (`enabled`) and the number of skipped ads (`skipCount`).
+The extension sends no data anywhere. It stores only two values in Chrome's local extension storage: whether skipping is on (`enabled`) and the number of skipped ads (`skipCount`). See the full [privacy policy](PRIVACY.md).
 
 ## Limitations
 

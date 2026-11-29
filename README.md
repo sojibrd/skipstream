@@ -37,7 +37,7 @@ git clone https://github.com/sojibrd/skipstream.git
 
 1. Open `chrome://extensions` in Chrome.
 2. Turn on **Developer mode** (top-right corner).
-3. Click **Load unpacked** and select the unzipped folder, or the cloned `skipstream` folder (either way, the one that contains `manifest.json`).
+3. Click **Load unpacked** and select the unzipped folder, or the `extension` folder inside the cloned repository (either way, the folder that contains `manifest.json`).
 4. Optional: click the puzzle icon in the toolbar and pin **Skipstream** so the popup is one click away.
 
 ## Usage
@@ -75,7 +75,7 @@ The extension sends no data anywhere. It stores only two values in Chrome's loca
 - Works on `www.youtube.com` and `music.youtube.com` only, not on `m.youtube.com` or YouTube videos embedded on other websites.
 - Many YouTube Music ads are audio ads with no **Skip** button; those play as usual.
 - Built for desktop Google Chrome.
-- YouTube changes its player from time to time. If skipping stops working, the **Skip** button may have a new class name. Check `SKIP_SELECTORS` at the top of `skipper.js`.
+- YouTube changes its player from time to time. If skipping stops working, the **Skip** button may have a new class name. Check `SKIP_SELECTORS` at the top of `extension/skipper.js`.
 
 ## Troubleshooting
 
@@ -92,27 +92,34 @@ If the problem stays, open an issue and include the `[Skipstream]` console lines
 
 ```text
 skipstream/
-├── manifest.json     Extension manifest (Manifest V3): permissions, scripts, popup
-├── skipper.js        The Skipper: decides whether an ad can be skipped and skips it (all YouTube-specific rules)
-├── content.js        Runs on YouTube and YouTube Music: calls the Skipper when the player changes, handles on/off and counting
-├── background.js     Service worker: counts skips, updates the badge, starts the extension in open tabs
-├── popup/
-│   ├── popup.html    Popup layout
-│   ├── popup.css     Popup styles, including dark mode
-│   └── popup.js      On/off switch, counter, and reset
-├── icons/            Toolbar and store icons (16, 48, 128 px)
-├── tests/            Tests run with `npm test` (not packed into the extension ZIP)
-├── store-assets/     Store screenshot, promo tile and their HTML sources in src/ (not packed into the extension ZIP)
-└── GLOSSARY.md       The terms used in the code and docs
+├── extension/            The extension root: what Chrome loads and what the store ZIP holds
+│   ├── manifest.json     Extension manifest (Manifest V3): permissions, scripts, popup
+│   ├── skipper.js        The Skipper: decides whether an ad can be skipped and skips it (all YouTube-specific rules)
+│   ├── content.js        Runs on YouTube and YouTube Music: calls the Skipper when the player changes, handles on/off and counting
+│   ├── background.js     Service worker: counts skips, updates the badge, starts the extension in open tabs
+│   ├── popup/
+│   │   ├── popup.html    Popup layout
+│   │   ├── popup.css     Popup styles, including dark mode
+│   │   └── popup.js      On/off switch, counter, and reset
+│   └── icons/            Toolbar and store icons (16, 48, 128 px)
+├── tests/                Tests run with `npm test`
+├── scripts/
+│   └── package-extension.ps1   Builds the store ZIP from extension/
+├── store-assets/         Store screenshot, promo tile and their HTML sources in src/
+├── docs/context/
+│   └── glossary.md       The terms used in the code and docs
+└── dist/                 Built ZIPs (not in git)
 ```
+
+Everything Chrome runs lives in `extension/`, and only there. Tests, tools, docs and store images stay outside it, so they can never end up in the extension or the ZIP.
 
 ## Publishing
 
-Run `.\package-extension.ps1` in PowerShell from the project root. It creates `skipstream-v<version>.zip` with only the files Chrome needs. Store listing text, permission reasons and the pre-publish checklist are in `CHROMEWEBSTORE.md`.
+Run `.\scripts\package-extension.ps1` in PowerShell. It zips the contents of `extension/` into `dist/skipstream-v<version>.zip`, with `manifest.json` at the top as the store requires. Store listing text, permission reasons and the pre-publish checklist are in `CHROMEWEBSTORE.md`.
 
 ## Development
 
-There is no build step. Edit the files directly, then:
+There is no build step. Edit the files in `extension/` directly, then:
 
 1. Run the tests: `npm install` once, then `npm test`. They load `skipper.js` and `content.js` into a simulated YouTube player, and `background.js` with a stand-in for the `chrome` APIs, so they need no browser.
 2. Click the reload icon (↻) on the extension card in `chrome://extensions`.
@@ -120,8 +127,9 @@ There is no build step. Edit the files directly, then:
 
 Useful places:
 
-- **Skip rules, selectors and timings** are in `skipper.js` (`SKIP_SELECTORS`, `SKIP_COOLDOWN_MS`, `PLAYOUT_S`, `END_MARGIN_S`). When YouTube changes its player, this is the file to fix, and `tests/skipper.test.js` is where to add a case for the change.
-- **When checks run** (player changes, navigation, the 250 ms recheck while an ad shows) is in `content.js` (`AD_RECHECK_MS`, `BACKUP_CHECK_MS`).
+- **Skip rules, selectors and timings** are in `extension/skipper.js` (`SKIP_SELECTORS`, `SKIP_COOLDOWN_MS`, `PLAYOUT_S`, `END_MARGIN_S`). When YouTube changes its player, this is the file to fix, and `tests/skipper.test.js` is where to add a case for the change.
+- **When checks run** (player changes, navigation, the 250 ms recheck while an ad shows) is in `extension/content.js` (`AD_RECHECK_MS`, `BACKUP_CHECK_MS`).
+- **Terms** such as Skipper, Skip button and post-ad card are defined in `docs/context/glossary.md`.
 - **Content script logs** show up in the YouTube tab's DevTools console, prefixed with `[Skipstream]`.
 - **Service worker logs** are available from the **service worker** link on the extension card in `chrome://extensions`.
 

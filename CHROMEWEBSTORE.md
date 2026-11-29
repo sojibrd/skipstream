@@ -72,7 +72,7 @@ Published as [`PRIVACY.md`](PRIVACY.md) at https://github.com/sojibrd/skipstream
 
 | Version | Date | Summary |
 |---------|------|---------|
-| 1.4.2 | 2026-11-29 | Internal change, nothing visible to users: the skip rules moved from `content.js` into a new `skipper.js`, now covered by automated tests (`npm test`). The content script also stops listening for setting changes when a newer copy replaces it after an update. `background.js` now reads the sites and script files to start in open tabs from the manifest, so they are listed in one place, and the skip counter is covered by tests, including the case where several tabs skip at once. `package-extension.ps1` no longer picks up same-named files from `node_modules/`. |
+| 1.4.2 | 2026-11-29 | Internal change, nothing visible to users: the skip rules moved from `content.js` into a new `skipper.js`, now covered by automated tests (`npm test`). The content script also stops listening for setting changes when a newer copy replaces it after an update. `background.js` now reads the sites and script files to start in open tabs from the manifest, so they are listed in one place, and the skip counter is covered by tests, including the case where several tabs skip at once. `package-extension.ps1` no longer picks up same-named files from `node_modules/`. The repository was rearranged: everything Chrome runs moved into `extension/`, the packaging script into `scripts/` (it now zips `extension/` whole, into `dist/`), and the glossary to `docs/context/glossary.md`. The ZIP contents are unchanged. |
 | 1.4.1 | 2026-11-29 | Renamed to "Skipstream — Auto Ad Skipper" so the name carries no third-party trademark. New teal icon and accent colour in place of red, so nothing suggests a link to YouTube. No change to how ads are skipped. |
 | 1.4.0 | 2026-11-29 | Renamed to Skipstream. Added YouTube Music (`music.youtube.com`) support, including while it plays from the bottom bar with the player page closed. |
 | 1.3.0 | 2026-11-29 | Removed `chrome.debugger` and its permission entirely — no more "started debugging this browser" bar. Video ads are ended directly once the Skip button appears. The card YouTube sometimes shows after an ad is left for YouTube to remove (a few seconds). Toolbar badge with the skip count, SPA navigation detection. Skip counter no longer loses counts when several tabs skip at once. Open YouTube tabs start working right after install/update without a reload (new `scripting` permission). Includes the unreleased 1.2.0 work. |
@@ -84,9 +84,9 @@ Published as [`PRIVACY.md`](PRIVACY.md) at https://github.com/sojibrd/skipstream
 
 | Asset | Status | Notes |
 |-------|--------|-------|
-| Icon 16×16 | ✅ Exists | `icons/icon-16.png` |
-| Icon 48×48 | ✅ Exists | `icons/icon-48.png` |
-| Icon 128×128 | ✅ Exists | `icons/icon-128.png` |
+| Icon 16×16 | ✅ Exists | `extension/icons/icon-16.png` |
+| Icon 48×48 | ✅ Exists | `extension/icons/icon-48.png` |
+| Icon 128×128 | ✅ Exists | `extension/icons/icon-128.png` |
 | Screenshot 1 (1280×800 or 640×400) | ✅ Exists | `store-assets/skipstream-screenshot-1280x800.png`: popup with the on/off switch and counter, beside the key points (the count shown is an example) |
 | Screenshot 2 (optional) | — | Not required |
 | Promo tile 440×280 (optional) | ✅ Exists | `store-assets/skipstream-promo-440x280.png` |
@@ -106,7 +106,7 @@ Run through this list before every submission:
 - [ ] **Privacy practices form** — Filled in to match the Privacy & Data Use section, with the privacy policy URL above
 - [ ] **Developer email** — Set and verified in the Developer Dashboard (not stored in this repo)
 - [ ] **Screenshots** — At least one at 1280×800 or 640×400
-- [ ] **ZIP contents** — Built with `.\package-extension.ps1`, which packs only `manifest.json`, `background.js`, `skipper.js`, `content.js`, `popup/`, `icons/`. Excludes `.git/`, `.claude/`, `node_modules/`, `tests/`, `package.json`, `.env`, `README.md`, `CHROMEWEBSTORE.md`, `store-assets/`
+- [ ] **ZIP contents** — Built with `.\scripts\package-extension.ps1`, which zips the contents of `extension/` (the extension root) into `dist/`, with `manifest.json` at the top of the ZIP. Nothing outside `extension/` can end up in it: tests, tools, docs and store assets live outside.
 - [ ] **Version bump** — `manifest.json` version matches this document
 - [ ] **Name** — `manifest.json` name matches the Extension Name above
 - [ ] **Description** — Detailed description leads with function, not feeling, and is plain text (the store shows markdown symbols literally)

@@ -1,4 +1,5 @@
-# Store packages built by package-extension.ps1
+# Store packages built by scripts/package-extension.ps1
+dist/
 *.zip
 .claude
 # Test dependencies (npm install)

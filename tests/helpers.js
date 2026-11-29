@@ -4,8 +4,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM } = require('jsdom');
 
-const ROOT = path.join(__dirname, '..');
-const source = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+// The extension root: the folder Chrome loads, holding manifest.json.
+const EXTENSION = path.join(__dirname, '..', 'extension');
+const source = (file) => fs.readFileSync(path.join(EXTENSION, file), 'utf8');
 
 // options:
 //   wrapper        element around the player ('ytd-player' on YouTube,

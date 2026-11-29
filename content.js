@@ -1,6 +1,8 @@
-// YouTube Auto Skip Ad — content script
-// Runs only on https://www.youtube.com/* (see manifest.json).
-// Skips a skippable video ad as soon as YouTube shows its Skip button.
+// Skipstream — content script
+// Runs on https://www.youtube.com/* and https://music.youtube.com/* (see
+// manifest.json). Skips a skippable ad as soon as YouTube shows its Skip
+// button. Both sites use the same HTML5 player (#movie_player), so the same
+// selectors serve both.
 
 (() => {
   'use strict';
@@ -46,16 +48,24 @@
 
   const contextAlive = () => Boolean(globalThis.chrome?.runtime?.id);
 
-  const isVisible = (el) => {
-    if (!el.isConnected || el.offsetParent === null) return false;
-    const style = getComputedStyle(el);
-    return style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0';
+  // Visibility is judged inside the player only. On YouTube Music the whole
+  // player is hidden while the player page is closed and the song plays from
+  // the bottom bar, but the ad and its Skip button still run inside it.
+  // Hidden states the player itself sets (the button fading in, a hidden
+  // container) still count as not shown.
+  const isVisible = (el, player) => {
+    if (!el.isConnected) return false;
+    for (let node = el; node && node !== player.parentElement; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') return false;
+    }
+    return true;
   };
 
   const findSkipButton = (player) => {
     for (const selector of SKIP_SELECTORS) {
       for (const el of player.querySelectorAll(selector)) {
-        if (isVisible(el)) return el;
+        if (isVisible(el, player)) return el;
       }
     }
     return null;
@@ -77,7 +87,7 @@
     try {
       await chrome.runtime.sendMessage({ type: 'skipped' });
     } catch (err) {
-      console.warn('[YT Auto Skip] Could not update counter:', err);
+      console.warn('[Skipstream] Could not update counter:', err);
     }
   }
 
@@ -119,10 +129,14 @@
     if (!button) return;
 
     skipping = true;
-    skip(video, button).finally(() => {
-      skipping = false;
-      lastSkipAt = Date.now();
-    });
+    (async () => {
+      try {
+        await skip(video, button);
+      } finally {
+        skipping = false;
+        lastSkipAt = Date.now();
+      }
+    })();
   }
 
   // Many mutations arrive in bursts; run at most one check per burst.
@@ -182,7 +196,7 @@
       const { enabled: stored = true } = await chrome.storage.local.get('enabled');
       enabled = stored;
     } catch (err) {
-      console.warn('[YT Auto Skip] Could not read settings:', err);
+      console.warn('[Skipstream] Could not read settings:', err);
     }
     if (stopped) return; // a newer copy took over while settings loaded
 

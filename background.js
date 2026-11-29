@@ -1,6 +1,6 @@
-// YouTube Auto Skip Ad — background service worker
+// Skipstream — background service worker
 // Owns the skipped-ad counter and the toolbar badge, and starts the content
-// script in YouTube tabs that were already open when the extension was
+// script in YouTube and YouTube Music tabs that were already open when the extension was
 // installed or updated.
 
 async function updateBadge(count) {
@@ -9,7 +9,7 @@ async function updateBadge(count) {
     await chrome.action.setBadgeText({ text });
     await chrome.action.setBadgeBackgroundColor({ color: '#e52d27' });
   } catch (err) {
-    console.warn('[YT Auto Skip] Could not update badge:', err);
+    console.warn('[Skipstream] Could not update badge:', err);
   }
 }
 
@@ -18,7 +18,7 @@ async function refreshBadge() {
     const { skipCount = 0 } = await chrome.storage.local.get('skipCount');
     await updateBadge(skipCount);
   } catch (err) {
-    console.warn('[YT Auto Skip] Could not read counter:', err);
+    console.warn('[Skipstream] Could not read counter:', err);
   }
 }
 
@@ -29,12 +29,16 @@ async function refreshBadge() {
 let counterQueue = Promise.resolve();
 
 function countSkip() {
-  counterQueue = counterQueue.then(async () => {
-    const { skipCount = 0 } = await chrome.storage.local.get('skipCount');
-    await chrome.storage.local.set({ skipCount: skipCount + 1 });
-  }).catch((err) => {
-    console.warn('[YT Auto Skip] Could not update counter:', err);
-  });
+  const previous = counterQueue;
+  counterQueue = (async () => {
+    await previous; // never rejects: each step catches its own error
+    try {
+      const { skipCount = 0 } = await chrome.storage.local.get('skipCount');
+      await chrome.storage.local.set({ skipCount: skipCount + 1 });
+    } catch (err) {
+      console.warn('[Skipstream] Could not update counter:', err);
+    }
+  })();
   return counterQueue;
 }
 
@@ -58,9 +62,9 @@ chrome.storage.onChanged.addListener((changes, area) => {
 async function injectIntoOpenTabs() {
   let tabs = [];
   try {
-    tabs = await chrome.tabs.query({ url: 'https://www.youtube.com/*' });
+    tabs = await chrome.tabs.query({ url: ['https://www.youtube.com/*', 'https://music.youtube.com/*'] });
   } catch (err) {
-    console.warn('[YT Auto Skip] Could not list YouTube tabs:', err);
+    console.warn('[Skipstream] Could not list YouTube tabs:', err);
     return;
   }
   await Promise.all(tabs.map(async (tab) => {

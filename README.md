@@ -1,17 +1,18 @@
-# YouTube Auto Skip Ad
+# Skipstream — Auto Skip Ads for YouTube & YouTube Music
 
-A Chrome extension that skips skippable YouTube video ads as soon as YouTube shows the **Skip** button, so you don't have to click it yourself.
+A Chrome extension that skips skippable ads on YouTube and YouTube Music as soon as YouTube shows the **Skip** button, so you don't have to click it yourself.
 
 ## Features
 
 - Skips a skippable ad as soon as its **Skip** button appears, usually in about a second.
+- Works on `www.youtube.com` and `music.youtube.com`, including while YouTube Music plays from the bottom bar with the player page closed.
 - Works with two ads in a row (ad pods) and with ads in the middle of long videos (mid-rolls).
 - Popup with an on/off switch, a count of skipped ads, and a reset button.
 - No tracking: nothing leaves your browser.
 
 ## How it works
 
-1. A content script watches the YouTube player for an ad (the player gets the `ad-showing` class).
+1. A content script watches the YouTube player (the same player on YouTube and YouTube Music) for an ad (the player gets the `ad-showing` class).
 2. When the ad's **Skip** button becomes visible, the extension ends the ad — first by clicking the button, and if YouTube ignores that scripted click (as it normally does), by moving the ad video to just before its end.
 
 The extension only acts once YouTube itself offers the **Skip** button, so it never touches ads that can't be skipped.
@@ -35,22 +36,22 @@ Or open the repository on GitHub, click **Code → Download ZIP**, and unzip it.
 1. Open `chrome://extensions` in Chrome.
 2. Turn on **Developer mode** (top-right corner).
 3. Click **Load unpacked** and select the `yt-auto-skip` folder (the one that contains `manifest.json`).
-4. Optional: click the puzzle icon in the toolbar and pin **YouTube Auto Skip Ad** so the popup is one click away.
+4. Optional: click the puzzle icon in the toolbar and pin **Skipstream** so the popup is one click away.
 
 ## Usage
 
-1. Watch YouTube as usual.
+1. Watch YouTube or listen on YouTube Music as usual.
 2. When a skippable ad plays, wait for the **Skip** button to appear. The extension skips the ad for you.
 3. Click the extension icon to open the popup:
-   - **Auto Skip: On / Off** turns skipping on or off. The change applies right away in every open YouTube tab.
+   - **Auto Skip: On / Off** turns skipping on or off. The change applies right away in every open YouTube and YouTube Music tab.
    - **Ads skipped** shows how many ads were skipped.
    - **Reset** sets the counter back to 0.
 
 ## Updating
 
 1. Get the new code: run `git pull` in the folder, or download the ZIP again and replace the folder.
-2. Open `chrome://extensions` and click the reload icon (↻) on the **YouTube Auto Skip Ad** card.
-YouTube tabs that are already open pick up the new version on their own; there is no need to reload them.
+2. Open `chrome://extensions` and click the reload icon (↻) on the **Skipstream** card.
+YouTube and YouTube Music tabs that are already open pick up the new version on their own; there is no need to reload them.
 
 ## Permissions
 
@@ -58,7 +59,8 @@ YouTube tabs that are already open pick up the new version on their own; there i
 |---|---|
 | `storage` | Remembers the on/off setting and the skipped-ads count. |
 | `scripting` | Starts the extension in YouTube tabs that were already open when it was installed or updated, so they don't need a reload. |
-| `https://www.youtube.com/*` | Runs the extension on YouTube and nowhere else. |
+| `https://www.youtube.com/*` | Runs the extension on YouTube. |
+| `https://music.youtube.com/*` | Runs the extension on YouTube Music. It runs on no other site. |
 
 ## Privacy
 
@@ -68,7 +70,8 @@ The extension sends no data anywhere. It stores only two values in Chrome's loca
 
 - Only skippable ads are skipped, and only once the **Skip** button appears. Non-skippable ads play as usual.
 - After some ads YouTube shows a card (for example "Sign up") with its own **Skip** button and no video. The extension leaves it alone, because only a real click gets past it and that would make Chrome show a "started debugging this browser" bar. YouTube removes the card by itself after a few seconds, or you can click **Skip** on it.
-- Works on `www.youtube.com` only, not on `m.youtube.com`, `music.youtube.com`, or YouTube videos embedded on other websites.
+- Works on `www.youtube.com` and `music.youtube.com` only, not on `m.youtube.com` or YouTube videos embedded on other websites.
+- Many YouTube Music ads are audio ads with no **Skip** button; those play as usual.
 - Built for desktop Google Chrome.
 - YouTube changes its player from time to time. If skipping stops working, the **Skip** button may have a new class name. Check `SKIP_SELECTORS` at the top of `content.js`.
 
@@ -78,17 +81,17 @@ The extension sends no data anywhere. It stores only two values in Chrome's loca
 |---|---|
 | Ads aren't skipped right after installing or updating | Open tabs are picked up automatically, but a tab Chrome had put to sleep (discarded) starts the extension only when you go back to it. If a tab still doesn't skip, reload it. |
 | Nothing happens at all | Open the popup and check that **Auto Skip** is **On**. |
-| The **Skip** button stays on screen | On the YouTube tab, open DevTools (`F12`) → **Console** and look for lines starting with `[YT Auto Skip]`. Also check whether the extension card in `chrome://extensions` shows an **Errors** button. |
+| The **Skip** button stays on screen | On the YouTube tab, open DevTools (`F12`) → **Console** and look for lines starting with `[Skipstream]`. Also check whether the extension card in `chrome://extensions` shows an **Errors** button. |
 | The counter doesn't go up | The counter only increases for ads that were actually skipped. The card YouTube shows after an ad isn't counted again. |
 
-If the problem stays, open an issue and include the `[YT Auto Skip]` console lines and any errors from the extension card.
+If the problem stays, open an issue and include the `[Skipstream]` console lines and any errors from the extension card.
 
 ## Project structure
 
 ```text
 yt-auto-skip/
 ├── manifest.json     Extension manifest (Manifest V3): permissions, scripts, popup
-├── content.js        Runs on YouTube: detects ads and the Skip button, skips the ad
+├── content.js        Runs on YouTube and YouTube Music: detects ads and the Skip button, skips the ad
 ├── background.js     Service worker: counts skips, updates the badge, starts the extension in open tabs
 ├── popup/
 │   ├── popup.html    Popup layout
@@ -97,15 +100,19 @@ yt-auto-skip/
 └── icons/            Toolbar and store icons (16, 48, 128 px)
 ```
 
+## Publishing
+
+Run `.\package-extension.ps1` in PowerShell from the project root. It creates `skipstream-v<version>.zip` with only the files Chrome needs. Store listing text, permission reasons and the pre-publish checklist are in `CHROMEWEBSTORE.md`.
+
 ## Development
 
 There is no build step. Edit the files directly, then:
 
 1. Click the reload icon (↻) on the extension card in `chrome://extensions`.
-2. Reload the YouTube tab.
+2. Reload the YouTube or YouTube Music tab.
 
 Useful places:
 
 - **Selectors and timings** are constants at the top of `content.js` (`SKIP_SELECTORS`, `AD_RECHECK_MS`, `SKIP_COOLDOWN_MS`, `PLAYOUT_S`, `END_MARGIN_S`).
-- **Content script logs** show up in the YouTube tab's DevTools console, prefixed with `[YT Auto Skip]`.
+- **Content script logs** show up in the YouTube tab's DevTools console, prefixed with `[Skipstream]`.
 - **Service worker logs** are available from the **service worker** link on the extension card in `chrome://extensions`.

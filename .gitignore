@@ -1,0 +1,3 @@
+# Store packages built by package-extension.ps1
+*.zip
+.claude

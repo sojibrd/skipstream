@@ -105,7 +105,7 @@ A privacy policy is **not required** — the extension requests no sensitive per
 | Icon 16×16 | ✅ Exists | `icons/icon-16.png` |
 | Icon 48×48 | ✅ Exists | `icons/icon-48.png` |
 | Icon 128×128 | ✅ Exists | `icons/icon-128.png` |
-| Screenshot 1 (1280×800 or 640×400) | ❌ Needed | Show popup open on YouTube with ad playing |
+| Screenshot 1 (1280×800 or 640×400) | ✅ Exists | `store-assets/skipstream-screenshot-1280x800.png`: popup with the on/off switch and counter, beside the key points (the count shown is an example) |
 | Screenshot 2 (optional) | ❌ Needed | Show counter incrementing after skip |
 | Promo tile 440×280 (optional) | — | Not required but recommended |
 | Marquee 1400×560 (optional) | — | Not required but recommended |

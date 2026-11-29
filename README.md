@@ -119,3 +119,7 @@ Useful places:
 - **Selectors and timings** are constants at the top of `content.js` (`SKIP_SELECTORS`, `AD_RECHECK_MS`, `SKIP_COOLDOWN_MS`, `PLAYOUT_S`, `END_MARGIN_S`).
 - **Content script logs** show up in the YouTube tab's DevTools console, prefixed with `[Skipstream]`.
 - **Service worker logs** are available from the **service worker** link on the extension card in `chrome://extensions`.
+
+## License
+
+[MIT](LICENSE)

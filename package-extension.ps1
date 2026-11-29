@@ -7,7 +7,7 @@
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
-$include = @('manifest.json', 'background.js', 'content.js', 'popup', 'icons')
+$include = @('manifest.json', 'background.js', 'skipper.js', 'content.js', 'popup', 'icons')
 
 foreach ($item in $include) {
   if (-not (Test-Path $item)) { throw "Missing $item; nothing was packed." }
@@ -23,7 +23,13 @@ Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 $root = (Get-Location).Path
 $zip = [System.IO.Compression.ZipFile]::Open((Join-Path $root $output), 'Create')
 try {
-  foreach ($file in (Get-ChildItem $include -File -Recurse)) {
+  # Files are taken as named; only folders are searched. A recursive search
+  # over the whole list would also match same-named files deeper in the
+  # tree, such as node_modules/**/background.js.
+  $files = foreach ($item in $include) {
+    if (Test-Path $item -PathType Container) { Get-ChildItem $item -File -Recurse } else { Get-Item $item }
+  }
+  foreach ($file in $files) {
     $entry = $file.FullName.Substring($root.Length + 1).Replace('\', '/')
     [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $file.FullName, $entry, 'Optimal') | Out-Null
   }

@@ -1,0 +1,11 @@
+{
+  "name": "skipstream",
+  "private": true,
+  "description": "Development only: runs the tests. Nothing here is packed into the extension ZIP.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
+}

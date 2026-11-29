@@ -75,7 +75,7 @@ The extension sends no data anywhere. It stores only two values in Chrome's loca
 - Works on `www.youtube.com` and `music.youtube.com` only, not on `m.youtube.com` or YouTube videos embedded on other websites.
 - Many YouTube Music ads are audio ads with no **Skip** button; those play as usual.
 - Built for desktop Google Chrome.
-- YouTube changes its player from time to time. If skipping stops working, the **Skip** button may have a new class name. Check `SKIP_SELECTORS` at the top of `content.js`.
+- YouTube changes its player from time to time. If skipping stops working, the **Skip** button may have a new class name. Check `SKIP_SELECTORS` at the top of `skipper.js`.
 
 ## Troubleshooting
 
@@ -93,14 +93,17 @@ If the problem stays, open an issue and include the `[Skipstream]` console lines
 ```text
 skipstream/
 ├── manifest.json     Extension manifest (Manifest V3): permissions, scripts, popup
-├── content.js        Runs on YouTube and YouTube Music: detects ads and the Skip button, skips the ad
+├── skipper.js        The Skipper: decides whether an ad can be skipped and skips it (all YouTube-specific rules)
+├── content.js        Runs on YouTube and YouTube Music: calls the Skipper when the player changes, handles on/off and counting
 ├── background.js     Service worker: counts skips, updates the badge, starts the extension in open tabs
 ├── popup/
 │   ├── popup.html    Popup layout
 │   ├── popup.css     Popup styles, including dark mode
 │   └── popup.js      On/off switch, counter, and reset
 ├── icons/            Toolbar and store icons (16, 48, 128 px)
-└── store-assets/     Store screenshot, promo tile and their HTML sources in src/ (not packed into the extension ZIP)
+├── tests/            Tests run with `npm test` (not packed into the extension ZIP)
+├── store-assets/     Store screenshot, promo tile and their HTML sources in src/ (not packed into the extension ZIP)
+└── GLOSSARY.md       The terms used in the code and docs
 ```
 
 ## Publishing
@@ -111,12 +114,14 @@ Run `.\package-extension.ps1` in PowerShell from the project root. It creates `s
 
 There is no build step. Edit the files directly, then:
 
-1. Click the reload icon (↻) on the extension card in `chrome://extensions`.
-2. Reload the YouTube or YouTube Music tab.
+1. Run the tests: `npm install` once, then `npm test`. They load `skipper.js` and `content.js` into a simulated YouTube player, and `background.js` with a stand-in for the `chrome` APIs, so they need no browser.
+2. Click the reload icon (↻) on the extension card in `chrome://extensions`.
+3. Reload the YouTube or YouTube Music tab.
 
 Useful places:
 
-- **Selectors and timings** are constants at the top of `content.js` (`SKIP_SELECTORS`, `AD_RECHECK_MS`, `SKIP_COOLDOWN_MS`, `PLAYOUT_S`, `END_MARGIN_S`).
+- **Skip rules, selectors and timings** are in `skipper.js` (`SKIP_SELECTORS`, `SKIP_COOLDOWN_MS`, `PLAYOUT_S`, `END_MARGIN_S`). When YouTube changes its player, this is the file to fix, and `tests/skipper.test.js` is where to add a case for the change.
+- **When checks run** (player changes, navigation, the 250 ms recheck while an ad shows) is in `content.js` (`AD_RECHECK_MS`, `BACKUP_CHECK_MS`).
 - **Content script logs** show up in the YouTube tab's DevTools console, prefixed with `[Skipstream]`.
 - **Service worker logs** are available from the **service worker** link on the extension card in `chrome://extensions`.
 

@@ -59,17 +59,20 @@ chrome.storage.onChanged.addListener((changes, area) => {
 
 // Tabs open before an install or update have no working content script: on
 // update the old copy stops itself. Start the current one in each of them.
+// The sites and the script files come from the manifest's content script
+// entry, so adding a site or a script is done in manifest.json alone.
 async function injectIntoOpenTabs() {
+  const { matches, js } = chrome.runtime.getManifest().content_scripts[0];
   let tabs = [];
   try {
-    tabs = await chrome.tabs.query({ url: ['https://www.youtube.com/*', 'https://music.youtube.com/*'] });
+    tabs = await chrome.tabs.query({ url: matches });
   } catch (err) {
     console.warn('[Skipstream] Could not list YouTube tabs:', err);
     return;
   }
   await Promise.all(tabs.map(async (tab) => {
     try {
-      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content.js'] });
+      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: js });
     } catch {
       // Discarded, still loading, or showing an error page: the manifest
       // content script runs there once the page loads.

@@ -8,37 +8,17 @@ Single source of truth for Chrome Web Store listing metadata, permissions justif
 
 | Field | Value |
 |-------|-------|
-| **Extension Name** | Skipstream — Auto Skip Ads for YouTube & YouTube Music |
+| **Extension Name** | Skipstream — Auto Ad Skipper |
 | **Short Description (≤132 chars)** | Skips skippable ads on YouTube and YouTube Music as soon as the Skip button appears. No tracking. |
-| **Detailed Description** | See [Detailed Description](#detailed-description) below. |
-| **Version** | 1.4.0 |
+| **Detailed Description** | See [Store Listing Copy](#store-listing-copy-ready-to-copy-paste) below. |
+| **Version** | 1.4.1 |
 | **Manifest Version** | 3 |
 | **Last Updated** | 2026-11-29 |
 | **Developer Name** | Sojib RD |
-| **Developer Email** | (add your email) |
-| **Website** | (add your website or GitHub repo) |
+| **Developer Email** | (add your email — Google sends review and policy notices here, so it must be monitored) |
+| **Website** | https://github.com/sojibrd/skipstream |
 | **Privacy Policy URL** | https://github.com/sojibrd/skipstream/blob/master/PRIVACY.md |
-| **Support Email** | (add support email) |
-
----
-
-## Detailed Description
-
-**Skipstream** ends skippable ads on YouTube and YouTube Music the moment YouTube shows the "Skip" button, so you don't have to click it.
-
-**What it does:**
-- Detects when a skippable ad is playing on YouTube or YouTube Music
-- Watches for the moment YouTube shows the "Skip" button (usually after 5 seconds)
-- Ends the ad instantly the moment the button appears
-- Counts each skipped ad so you can see how many you've saved
-- Keeps working as you move from one video to the next, with no page reload
-- Starts working in YouTube tabs you already have open, right after install or update
-
-**What it doesn't do:**
-- Does not block non-skippable ads (those play normally)
-- Does not dismiss the short card YouTube sometimes shows after an ad; YouTube removes it after a few seconds
-- Does not work on mobile YouTube or embedded videos
-- Does not collect or transmit any data — everything stays in your browser
+| **Support URL** | https://github.com/sojibrd/skipstream/issues |
 
 ---
 
@@ -92,6 +72,7 @@ Published as [`PRIVACY.md`](PRIVACY.md) at https://github.com/sojibrd/skipstream
 
 | Version | Date | Summary |
 |---------|------|---------|
+| 1.4.1 | 2026-11-29 | Renamed to "Skipstream — Auto Ad Skipper" so the name carries no third-party trademark. New teal icon and accent colour in place of red, so nothing suggests a link to YouTube. No change to how ads are skipped. |
 | 1.4.0 | 2026-11-29 | Renamed to Skipstream. Added YouTube Music (`music.youtube.com`) support, including while it plays from the bottom bar with the player page closed. |
 | 1.3.0 | 2026-11-29 | Removed `chrome.debugger` and its permission entirely — no more "started debugging this browser" bar. Video ads are ended directly once the Skip button appears. The card YouTube sometimes shows after an ad is left for YouTube to remove (a few seconds). Toolbar badge with the skip count, SPA navigation detection. Skip counter no longer loses counts when several tabs skip at once. Open YouTube tabs start working right after install/update without a reload (new `scripting` permission). Includes the unreleased 1.2.0 work. |
 | 1.0.0 | 2026-11-17 | Initial release: core ad-skipping logic, popup UI, debugger-based trusted click |
@@ -106,11 +87,11 @@ Published as [`PRIVACY.md`](PRIVACY.md) at https://github.com/sojibrd/skipstream
 | Icon 48×48 | ✅ Exists | `icons/icon-48.png` |
 | Icon 128×128 | ✅ Exists | `icons/icon-128.png` |
 | Screenshot 1 (1280×800 or 640×400) | ✅ Exists | `store-assets/skipstream-screenshot-1280x800.png`: popup with the on/off switch and counter, beside the key points (the count shown is an example) |
-| Screenshot 2 (optional) | ❌ Needed | Show counter incrementing after skip |
-| Promo tile 440×280 (optional) | — | Not required but recommended |
-| Marquee 1400×560 (optional) | — | Not required but recommended |
+| Screenshot 2 (optional) | — | Not required |
+| Promo tile 440×280 (optional) | ✅ Exists | `store-assets/skipstream-promo-440x280.png` |
+| Marquee 1400×560 (optional) | — | Not required |
 
-**Screenshots must be created before submission.**
+The store assets are rendered from HTML in `store-assets/src/` with headless Chrome; see the comment at the top of each file.
 
 ---
 
@@ -121,11 +102,13 @@ Run through this list before every submission:
 - [ ] **Manifest V3** — `manifest_version: 3`, no V2 APIs
 - [ ] **Icons** — All referenced icon files exist at correct dimensions (16, 48, 128)
 - [ ] **Permissions justified** — Every permission and host_permission has a specific plain-English reason above
-- [ ] **Privacy practices form** — Filled in to match the Privacy & Data Use section (privacy policy URL optional, see above)
+- [ ] **Privacy practices form** — Filled in to match the Privacy & Data Use section, with the privacy policy URL above
+- [ ] **Developer email** — Filled in above and in the dashboard
 - [ ] **Screenshots** — At least one at 1280×800 or 640×400
-- [ ] **ZIP contents** — Built with `.\package-extension.ps1`, which packs only `manifest.json`, `background.js`, `content.js`, `popup/`, `icons/`. Excludes `.git/`, `.claude/`, `node_modules/`, `.env`, `README.md`, `CHROMEWEBSTORE.md`
+- [ ] **ZIP contents** — Built with `.\package-extension.ps1`, which packs only `manifest.json`, `background.js`, `content.js`, `popup/`, `icons/`. Excludes `.git/`, `.claude/`, `node_modules/`, `.env`, `README.md`, `CHROMEWEBSTORE.md`, `store-assets/`
 - [ ] **Version bump** — `manifest.json` version matches this document
-- [ ] **Description** — Detailed description leads with function, not feeling
+- [ ] **Name** — `manifest.json` name matches the Extension Name above
+- [ ] **Description** — Detailed description leads with function, not feeling, and is plain text (the store shows markdown symbols literally)
 - [ ] **No implementation details in store copy** — "MutationObserver", "service worker", "debugger" removed from user-facing text
 
 ---
@@ -135,6 +118,7 @@ Run through this list before every submission:
 | Risk | Mitigation |
 |------|------------|
 | "Skips ads" language may be flagged as ad-blocking | Description clarifies: only skips **skippable** ads **after** YouTube shows the Skip button. Does not block non-skippable ads. |
+| Use of the YouTube trademark | The extension name carries no third-party name. "YouTube" and "YouTube Music" appear only in the descriptions, to say which sites it works on. The icon is teal, not YouTube red, and uses a generic skip symbol. |
 | `scripting` permission may draw a closer look | Justification states it runs only the extension's bundled script, only on youtube.com tabs, only on install/update. |
 | `https://www.youtube.com/*` and `https://music.youtube.com/*` host permissions | Justified precisely: the content script only detects ads and locates the Skip button, and the extension does nothing on any other site. |
 
@@ -142,36 +126,54 @@ Run through this list before every submission:
 
 ## Store Listing Copy (Ready to Copy-Paste)
 
+The Chrome Web Store shows the description as plain text: `**bold**` and `- ` bullets would appear literally. Copy the block below as is.
+
 ### Short Description (≤132 chars)
+
+```text
 Skips skippable ads on YouTube and YouTube Music as soon as the Skip button appears. No tracking.
+```
 
 ### Detailed Description
-Skipstream ends skippable ads on YouTube and YouTube Music the moment YouTube shows the "Skip" button, so you don't have to click it.
 
-**What it does:**
-- Detects when a skippable ad is playing on YouTube or YouTube Music
-- Watches for the moment YouTube shows the "Skip" button (usually after 5 seconds)
-- Ends the ad instantly the moment the button appears
-- Counts each skipped ad so you can see how many you've saved
-- Keeps working as you move from one video to the next, with no page reload
-- Starts working in YouTube tabs you already have open, right after install or update
+```text
+Skipstream ends skippable ads on YouTube and YouTube Music the moment YouTube shows the Skip button, so you don't have to click it.
 
-**What it doesn't do:**
-- Does not block non-skippable ads (those play normally)
-- Does not work on mobile YouTube or embedded videos
-- Does not collect or transmit any data — everything stays in your browser
+WHAT IT DOES
+• Ends a skippable ad as soon as its Skip button appears
+• Works on YouTube and YouTube Music, including while music plays from the bottom bar
+• Handles two ads in a row and ads in the middle of long videos
+• Keeps working as you move from one video or song to the next
+• Starts working in tabs you already have open, right after install or update
+• Counts the ads it skipped, shown in the popup and on the toolbar icon
 
-**Permissions explained:**
-- **Storage** — Remembers your on/off setting and skipped-ad count locally
-- **YouTube access** — Runs only on youtube.com and music.youtube.com
-- **Scripting** — Starts the extension in YouTube and YouTube Music tabs that were already open when you install or update it
+WHAT IT DOESN'T DO
+• It does not block ads. Ads that YouTube does not let you skip play as usual.
+• It does not close the short card YouTube sometimes shows after an ad. YouTube removes it after a few seconds.
+• It does not work on mobile YouTube or on videos embedded in other websites.
 
-No tracking. No accounts. No data leaves your browser.
+HOW TO USE
+1. Install the extension and open YouTube or YouTube Music.
+2. Watch or listen as usual. When a skippable ad's Skip button appears, the ad ends.
+3. Click the toolbar icon to turn Auto Skip on or off, see the count, or reset it.
+
+PRIVACY
+Skipstream collects no data and makes no network requests. It stores only your on/off setting and the skip count, on your computer. Privacy policy: https://github.com/sojibrd/skipstream/blob/master/PRIVACY.md
+
+PERMISSIONS
+• Read and change your data on youtube.com and music.youtube.com: needed to see when an ad is playing and when its Skip button appears. The extension runs on no other site.
+• Storage: remembers your on/off setting and the skip count.
+
+SUPPORT
+Found a problem or have a suggestion? Open an issue at https://github.com/sojibrd/skipstream/issues
+
+Skipstream is not affiliated with or endorsed by YouTube or Google.
+```
 
 ---
 
 ## Post-Publish Notes
 
-- After publishing, update the OAuth client (if using Google sign-in) with the store-assigned extension ID
 - Monitor the "Reviews" tab in Chrome Developer Dashboard for user feedback
+- Replace the GitHub homepage link (currently the latest release) with the store listing URL
 - Keep this file updated with each release

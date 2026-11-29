@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Skipstream — Auto Skip Ads for YouTube & YouTube Music",
-  "version": "1.4.0",
+  "name": "Skipstream — Auto Ad Skipper",
+  "version": "1.4.1",
   "description": "Skips skippable ads on YouTube and YouTube Music as soon as the Skip button appears. No tracking.",
   "permissions": ["storage", "scripting"],
   "host_permissions": ["https://www.youtube.com/*", "https://music.youtube.com/*"],

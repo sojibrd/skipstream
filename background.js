@@ -7,7 +7,7 @@ async function updateBadge(count) {
   try {
     const text = count > 0 ? (count > 999 ? '999+' : String(count)) : '';
     await chrome.action.setBadgeText({ text });
-    await chrome.action.setBadgeBackgroundColor({ color: '#e52d27' });
+    await chrome.action.setBadgeBackgroundColor({ color: '#0d9488' });
   } catch (err) {
     console.warn('[Skipstream] Could not update badge:', err);
   }

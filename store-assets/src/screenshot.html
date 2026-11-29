@@ -1,0 +1,80 @@
+<!doctype html>
+<!--
+  Source for store-assets/skipstream-screenshot-1280x800.png.
+  Render with headless Chrome from the repo root:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=1
+           --allow-file-access-from-files --window-size=1280,800
+           --screenshot=store-assets/skipstream-screenshot-1280x800.png
+           "file:///<repo>/store-assets/src/screenshot.html"
+  The popup on the right uses the real popup.css. The count shown is an example.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skipstream store screenshot</title>
+<link rel="stylesheet" href="../../popup/popup.css">
+<style>
+  html, body { margin: 0; }
+  /* popup.css sets body to the 260px popup; the canvas overrides it. */
+  body.canvas {
+    width: 1280px; height: 800px; padding: 0 96px; box-sizing: border-box; overflow: hidden;
+    background: radial-gradient(1200px 700px at 85% 20%, #0b3a36 0%, #121a1a 55%, #0d1010 100%);
+    color: #f1f1f1; font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+    display: grid; grid-template-columns: 1fr 520px; align-items: center;
+  }
+  .brand { display: flex; align-items: center; gap: 16px; margin-bottom: 36px; }
+  .brand img { width: 56px; height: 56px; }
+  .brand span { font-size: 30px; font-weight: 700; letter-spacing: -0.5px; }
+  h2 { font-size: 52px; line-height: 1.1; margin: 0 0 24px; letter-spacing: -1px; font-weight: 750; }
+  h2 em { font-style: normal; color: #2dd4bf; }
+  .lede { font-size: 21px; color: #c9cccb; margin: 0 0 36px; max-width: 520px; }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  li { font-size: 19px; color: #e4e6e5; display: flex; gap: 12px; align-items: baseline; }
+  li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #14b8a6; transform: translateY(-2px); }
+
+  /* The real popup, drawn at 1.7x so it reads at store size. */
+  .stage { justify-self: end; position: relative; width: 491px; height: 290px; }
+  .popup {
+    --text: #f1f1f1; --muted: #555; --bg: #202124; --row-bg: #2d2e31;
+    position: absolute; top: 0; right: 0;
+    width: 260px; padding: 14px; box-sizing: content-box;
+    font: 14px/1.4 system-ui, sans-serif; color: var(--text); background: var(--bg);
+    border-radius: 10px; box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.06);
+    transform: scale(1.7); transform-origin: top right;
+  }
+  .popup h1 { margin: 0 0 12px; font-size: 15px; }
+  .caption { position: absolute; top: 312px; right: 0; color: #8d9291; font-size: 15px; }
+</style>
+</head>
+<body class="canvas">
+  <section>
+    <div class="brand">
+      <img src="../../icons/icon-128.png" alt="">
+      <span>Skipstream</span>
+    </div>
+    <h2>Skippable ads end<br>the moment <em>Skip</em> appears.</h2>
+    <p class="lede">For YouTube and YouTube Music. No clicking, no waiting for your cursor.</p>
+    <ul>
+      <li>Only acts when YouTube shows the Skip button</li>
+      <li>Works with the YouTube Music player page closed</li>
+      <li>No tracking — nothing leaves your browser</li>
+    </ul>
+  </section>
+
+  <div class="stage">
+    <div class="popup">
+      <h1>Skipstream</h1>
+      <label class="row toggle">
+        <span>Auto Skip: On</span>
+        <input type="checkbox" checked>
+        <span class="switch" aria-hidden="true"></span>
+      </label>
+      <div class="row">
+        <span>Ads skipped: <strong>42</strong></span>
+        <button type="button">Reset</button>
+      </div>
+    </div>
+    <div class="caption">The toolbar popup: on/off switch and skip counter</div>
+  </div>
+</body>
+</html>

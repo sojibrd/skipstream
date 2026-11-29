@@ -1,4 +1,4 @@
-# Skipstream — Auto Skip Ads for YouTube & YouTube Music
+# Skipstream — Auto Ad Skipper
 
 A Chrome extension that skips skippable ads on YouTube and YouTube Music as soon as YouTube shows the **Skip** button, so you don't have to click it yourself.
 
@@ -100,7 +100,7 @@ skipstream/
 │   ├── popup.css     Popup styles, including dark mode
 │   └── popup.js      On/off switch, counter, and reset
 ├── icons/            Toolbar and store icons (16, 48, 128 px)
-└── store-assets/     Chrome Web Store screenshot (not packed into the extension ZIP)
+└── store-assets/     Store screenshot, promo tile and their HTML sources in src/ (not packed into the extension ZIP)
 ```
 
 ## Publishing

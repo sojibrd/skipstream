@@ -1,0 +1,36 @@
+<!doctype html>
+<!--
+  Source for icons/icon-16.png, icon-48.png and icon-128.png.
+  Render one size with headless Chrome, for example the 128 px icon:
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=1
+           --default-background-color=00000000 --window-size=128,128
+           --screenshot=icons/icon-128.png "file:///<repo>/store-assets/src/icon.html?size=128"
+  At 16 px the shapes are drawn thicker so the symbol stays readable.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<script>
+  const size = Number(new URLSearchParams(location.search).get('size')) || 128;
+  const small = size <= 16;
+  // Drawn on a 128-unit grid, scaled to the requested size.
+  // Two triangles and a bar: the generic "skip to next" media symbol.
+  const shapes = small
+    ? `<path d="M30 34 L64 64 L30 94 Z M62 34 L96 64 L62 94 Z" fill="#fff"/>
+       <rect x="92" y="34" width="12" height="60" rx="3" fill="#fff"/>`
+    : `<path d="M34 40 L62 64 L34 88 Z M62 40 L90 64 L62 88 Z" fill="#fff"/>
+       <rect x="88" y="40" width="9" height="48" rx="2" fill="#fff"/>`;
+  document.body.innerHTML =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 128 128">
+       <circle cx="64" cy="64" r="${small ? 64 : 62}" fill="#0d9488"/>
+       ${shapes}
+     </svg>`;
+</script>
+</body>
+</html>

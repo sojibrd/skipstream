@@ -1,5 +1,5 @@
 :root {
-  --red: #e52d27;
+  --accent: #0d9488;
   --text: #1f1f1f;
   --muted: #d6d6d6;
   --bg: #ffffff;
@@ -74,7 +74,7 @@ h1 {
 }
 
 .toggle input:checked + .switch {
-  background: var(--red);
+  background: var(--accent);
 }
 
 .toggle input:checked + .switch::after {
@@ -82,7 +82,7 @@ h1 {
 }
 
 .toggle input:focus-visible + .switch {
-  outline: 2px solid var(--red);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -97,5 +97,5 @@ button {
 }
 
 button:hover {
-  border-color: var(--red);
+  border-color: var(--accent);
 }

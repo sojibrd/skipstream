@@ -15,7 +15,7 @@ Single source of truth for Chrome Web Store listing metadata, permissions justif
 | **Manifest Version** | 3 |
 | **Last Updated** | 2026-11-29 |
 | **Developer Name** | Sojib RD |
-| **Developer Email** | (add your email — Google sends review and policy notices here, so it must be monitored) |
+| **Developer Email** | Set in the Developer Dashboard (kept out of this public repo) |
 | **Website** | https://github.com/sojibrd/skipstream |
 | **Privacy Policy URL** | https://github.com/sojibrd/skipstream/blob/master/PRIVACY.md |
 | **Support URL** | https://github.com/sojibrd/skipstream/issues |
@@ -103,7 +103,7 @@ Run through this list before every submission:
 - [ ] **Icons** — All referenced icon files exist at correct dimensions (16, 48, 128)
 - [ ] **Permissions justified** — Every permission and host_permission has a specific plain-English reason above
 - [ ] **Privacy practices form** — Filled in to match the Privacy & Data Use section, with the privacy policy URL above
-- [ ] **Developer email** — Filled in above and in the dashboard
+- [ ] **Developer email** — Set and verified in the Developer Dashboard (not stored in this repo)
 - [ ] **Screenshots** — At least one at 1280×800 or 640×400
 - [ ] **ZIP contents** — Built with `.\package-extension.ps1`, which packs only `manifest.json`, `background.js`, `content.js`, `popup/`, `icons/`. Excludes `.git/`, `.claude/`, `node_modules/`, `.env`, `README.md`, `CHROMEWEBSTORE.md`, `store-assets/`
 - [ ] **Version bump** — `manifest.json` version matches this document

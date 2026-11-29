@@ -5,11 +5,19 @@
 (() => {
   'use strict';
 
+  // background.js runs this file again in open tabs after an install or
+  // update, so a tab can end up with two copies. The newest copy stops the
+  // previous one before it starts.
+  const STOP_KEY = '__ytAutoSkipStop';
+  globalThis[STOP_KEY]?.();
+
   // YouTube renames these classes from time to time, so several are checked.
   const SKIP_SELECTORS = [
     '.ytp-skip-ad-button',
     '.ytp-ad-skip-button-modern',
     '.ytp-ad-skip-button',
+    '.ytp-ad-skip-button-container button',
+    '[class*="ytp-ad-skip-button"]',
     '.videoAdUiSkipButton',
   ];
   const PLAYER_SELECTOR = '#movie_player';
@@ -21,15 +29,11 @@
   // Time for YouTube to move on after a skip, so whatever plays next is never
   // mistaken for the ad that was just skipped.
   const SKIP_COOLDOWN_MS = 2000;
-  // How long YouTube gets to react to the click before the fallback runs.
-  const VERIFY_MS = 1000;
   // An ad this close to its end is finishing by itself.
   const END_MARGIN_S = 0.5;
-  // The fallback moves the ad this close to its end and lets the rest play
-  // out, so it ends the way a fully watched ad does.
+  // The ad is moved this close to its end and the rest plays out, so it ends
+  // the way a fully watched ad does.
   const PLAYOUT_S = 0.25;
-  // Marks the button to click; background.js looks it up in the page.
-  const TARGET_ATTR = 'data-yt-auto-skip-target';
 
   let enabled = true;
   let observer = null;
@@ -38,9 +42,9 @@
   let recheckTimer = 0;
   let lastSkipAt = 0;
   let skipping = false;
+  let stopped = false;
 
   const contextAlive = () => Boolean(globalThis.chrome?.runtime?.id);
-  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   const isVisible = (el) => {
     if (!el.isConnected || el.offsetParent === null) return false;
@@ -57,60 +61,38 @@
     return null;
   };
 
-  // True while the ad video still has a real part left to play: not the end
-  // card YouTube shows after an ad (it has no media), and not an ad that is
-  // about to end anyway.
+  // True while the ad video still has a real part left to play: not the card
+  // YouTube shows after an ad (it has no media), and not an ad that is about
+  // to end anyway. That card is left alone: YouTube ignores clicks made by a
+  // script, and a real click needs the debugger API, whose "started
+  // debugging this browser" bar was judged worse than the card. YouTube
+  // removes the card by itself after a few seconds.
   const adLeftToPlay = (video) =>
     Boolean(video) && Number.isFinite(video.duration) && video.currentTime < video.duration - END_MARGIN_S;
 
-  async function incrementCounter() {
+  // background.js does the counting, so skips in several tabs at the same
+  // moment are all counted.
+  async function reportSkip() {
     if (!contextAlive()) return;
     try {
-      const { skipCount = 0 } = await chrome.storage.local.get('skipCount');
-      await chrome.storage.local.set({ skipCount: skipCount + 1 });
+      await chrome.runtime.sendMessage({ type: 'skipped' });
     } catch (err) {
       console.warn('[YT Auto Skip] Could not update counter:', err);
     }
   }
 
-  // YouTube ignores clicks made by a script (event.isTrusted is false), so
-  // background.js sends a real mouse click through the debugger API.
-  async function trustedClick(button) {
-    if (!contextAlive()) return false;
-    button.setAttribute(TARGET_ATTR, '');
-    try {
-      const reply = await chrome.runtime.sendMessage({ type: 'trustedClick' });
-      if (reply?.error) console.warn('[YT Auto Skip] Real click failed:', reply.error);
-      return reply?.ok === true;
-    } catch (err) {
-      console.warn('[YT Auto Skip] Real click failed:', err);
-      return false;
-    } finally {
-      button.removeAttribute(TARGET_ATTR);
-    }
-  }
+  async function skip(video, button) {
+    const src = video.currentSrc;
 
-  async function skip(player, button) {
-    const video = player.querySelector('video');
-    const countable = adLeftToPlay(video);
-    const src = video?.currentSrc;
-    const sameAdOnScreen = () =>
-      isVisible(button) && player.classList.contains(AD_SHOWING_CLASS) && video?.currentSrc === src;
+    // YouTube currently ignores clicks made by a script (event.isTrusted is
+    // false), so this click normally does nothing. It stays in case YouTube
+    // starts accepting it again; the seek below is what ends the ad.
+    try { button.click(); } catch {}
 
-    if (await trustedClick(button)) {
-      await sleep(VERIFY_MS);
-      if (!sameAdOnScreen()) {
-        if (countable) incrementCounter();
-        return;
-      }
-    }
-
-    // No real click was possible, or YouTube did not react to it: move the
-    // ad video to just before its end instead. The source check keeps this
-    // off whatever YouTube plays after the ad.
+    // The source check keeps the seek off whatever YouTube plays after the ad.
     if (adLeftToPlay(video) && video.currentSrc === src) {
       video.currentTime = video.duration - PLAYOUT_S;
-      incrementCounter();
+      await reportSkip();
     }
   }
 
@@ -124,18 +106,20 @@
 
   function trySkip() {
     checkQueued = false;
-    if (!enabled || !contextAlive()) return;
+    if (stopped || !enabled || !contextAlive()) return;
 
     const player = document.querySelector(PLAYER_SELECTOR);
     if (!player || !player.classList.contains(AD_SHOWING_CLASS)) return;
     scheduleRecheck();
 
     if (skipping || Date.now() - lastSkipAt < SKIP_COOLDOWN_MS) return;
+    const video = player.querySelector('video');
+    if (!adLeftToPlay(video)) return;
     const button = findSkipButton(player);
     if (!button) return;
 
     skipping = true;
-    skip(player, button).finally(() => {
+    skip(video, button).finally(() => {
       skipping = false;
       lastSkipAt = Date.now();
     });
@@ -151,6 +135,7 @@
   // Watch the player. YouTube is a single-page app, so the player can be
   // replaced; the backup timer re-attaches the observer when that happens.
   function attachObserver() {
+    if (stopped) return;
     const player = document.querySelector(PLAYER_SELECTOR);
     if (!player || player === observedPlayer) return;
 
@@ -166,12 +151,26 @@
     queueCheck();
   }
 
+  function onNavigate() {
+    attachObserver();
+    queueCheck();
+  }
+
+  function stop() {
+    stopped = true;
+    observer?.disconnect();
+    observer = null;
+    observedPlayer = null;
+    clearInterval(backupTimer);
+    clearTimeout(recheckTimer);
+    window.removeEventListener('yt-navigate-finish', onNavigate);
+    if (globalThis[STOP_KEY] === stop) delete globalThis[STOP_KEY];
+  }
+
   function backupTick() {
     if (!contextAlive()) {
       // Extension was reloaded or removed; stop this old copy.
-      observer?.disconnect();
-      clearInterval(backupTimer);
-      clearTimeout(recheckTimer);
+      stop();
       return;
     }
     attachObserver();
@@ -185,6 +184,7 @@
     } catch (err) {
       console.warn('[YT Auto Skip] Could not read settings:', err);
     }
+    if (stopped) return; // a newer copy took over while settings loaded
 
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area === 'local' && 'enabled' in changes) {
@@ -193,10 +193,14 @@
       }
     });
 
+    // YouTube is a single-page app and fires custom navigation events.
+    window.addEventListener('yt-navigate-finish', onNavigate);
+
     attachObserver();
   }
 
   // Background tabs throttle timers to ~1/s, which this interval tolerates.
   const backupTimer = setInterval(backupTick, BACKUP_CHECK_MS);
+  globalThis[STOP_KEY] = stop;
   init();
 })();

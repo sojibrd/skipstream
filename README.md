@@ -5,7 +5,6 @@ A Chrome extension that skips skippable YouTube video ads as soon as YouTube sho
 ## Features
 
 - Skips a skippable ad as soon as its **Skip** button appears, usually in about a second.
-- Also skips the card with a countdown that YouTube sometimes shows after an ad.
 - Works with two ads in a row (ad pods) and with ads in the middle of long videos (mid-rolls).
 - Popup with an on/off switch, a count of skipped ads, and a reset button.
 - No tracking: nothing leaves your browser.
@@ -13,9 +12,7 @@ A Chrome extension that skips skippable YouTube video ads as soon as YouTube sho
 ## How it works
 
 1. A content script watches the YouTube player for an ad (the player gets the `ad-showing` class).
-2. When the ad's **Skip** button becomes visible, the extension clicks it.
-3. YouTube ignores clicks made by page scripts, so the click is sent as a real mouse click through Chrome's debugger API (`chrome.debugger` → `Input.dispatchMouseEvent`).
-4. If that click is not possible or YouTube doesn't react within a second, the extension moves the ad video to just before its end instead.
+2. When the ad's **Skip** button becomes visible, the extension ends the ad — first by clicking the button, and if YouTube ignores that scripted click (as it normally does), by moving the ad video to just before its end.
 
 The extension only acts once YouTube itself offers the **Skip** button, so it never touches ads that can't be skipped.
 
@@ -38,8 +35,7 @@ Or open the repository on GitHub, click **Code → Download ZIP**, and unzip it.
 1. Open `chrome://extensions` in Chrome.
 2. Turn on **Developer mode** (top-right corner).
 3. Click **Load unpacked** and select the `yt-auto-skip` folder (the one that contains `manifest.json`).
-4. Reload any YouTube tabs that were already open. Tabs opened before the install don't get the extension until they are reloaded.
-5. Optional: click the puzzle icon in the toolbar and pin **YouTube Auto Skip Ad** so the popup is one click away.
+4. Optional: click the puzzle icon in the toolbar and pin **YouTube Auto Skip Ad** so the popup is one click away.
 
 ## Usage
 
@@ -50,22 +46,18 @@ Or open the repository on GitHub, click **Code → Download ZIP**, and unzip it.
    - **Ads skipped** shows how many ads were skipped.
    - **Reset** sets the counter back to 0.
 
-### The "started debugging this browser" bar
-
-Each time an ad is skipped, Chrome briefly shows a bar at the top saying **"YouTube Auto Skip Ad" started debugging this browser**. This is expected. Chrome shows that bar whenever an extension uses the debugger API, which is what makes the click count as a real click. The bar goes away as soon as the click is done.
-
 ## Updating
 
 1. Get the new code: run `git pull` in the folder, or download the ZIP again and replace the folder.
 2. Open `chrome://extensions` and click the reload icon (↻) on the **YouTube Auto Skip Ad** card.
-3. Reload your YouTube tabs.
+YouTube tabs that are already open pick up the new version on their own; there is no need to reload them.
 
 ## Permissions
 
 | Permission | Why it is needed |
 |---|---|
 | `storage` | Remembers the on/off setting and the skipped-ads count. |
-| `debugger` | Sends a real mouse click to the **Skip** button, because YouTube ignores clicks made by scripts. |
+| `scripting` | Starts the extension in YouTube tabs that were already open when it was installed or updated, so they don't need a reload. |
 | `https://www.youtube.com/*` | Runs the extension on YouTube and nowhere else. |
 
 ## Privacy
@@ -75,6 +67,7 @@ The extension sends no data anywhere. It stores only two values in Chrome's loca
 ## Limitations
 
 - Only skippable ads are skipped, and only once the **Skip** button appears. Non-skippable ads play as usual.
+- After some ads YouTube shows a card (for example "Sign up") with its own **Skip** button and no video. The extension leaves it alone, because only a real click gets past it and that would make Chrome show a "started debugging this browser" bar. YouTube removes the card by itself after a few seconds, or you can click **Skip** on it.
 - Works on `www.youtube.com` only, not on `m.youtube.com`, `music.youtube.com`, or YouTube videos embedded on other websites.
 - Built for desktop Google Chrome.
 - YouTube changes its player from time to time. If skipping stops working, the **Skip** button may have a new class name. Check `SKIP_SELECTORS` at the top of `content.js`.
@@ -83,7 +76,7 @@ The extension sends no data anywhere. It stores only two values in Chrome's loca
 
 | Problem | What to do |
 |---|---|
-| Ads aren't skipped right after installing or updating | Reload the YouTube tab. Tabs that were open before keep the old version. |
+| Ads aren't skipped right after installing or updating | Open tabs are picked up automatically, but a tab Chrome had put to sleep (discarded) starts the extension only when you go back to it. If a tab still doesn't skip, reload it. |
 | Nothing happens at all | Open the popup and check that **Auto Skip** is **On**. |
 | The **Skip** button stays on screen | On the YouTube tab, open DevTools (`F12`) → **Console** and look for lines starting with `[YT Auto Skip]`. Also check whether the extension card in `chrome://extensions` shows an **Errors** button. |
 | The counter doesn't go up | The counter only increases for ads that were actually skipped. The card YouTube shows after an ad isn't counted again. |
@@ -96,7 +89,7 @@ If the problem stays, open an issue and include the `[YT Auto Skip]` console lin
 yt-auto-skip/
 ├── manifest.json     Extension manifest (Manifest V3): permissions, scripts, popup
 ├── content.js        Runs on YouTube: detects ads and the Skip button, skips the ad
-├── background.js     Service worker: sends the real mouse click through chrome.debugger
+├── background.js     Service worker: counts skips, updates the badge, starts the extension in open tabs
 ├── popup/
 │   ├── popup.html    Popup layout
 │   ├── popup.css     Popup styles, including dark mode
@@ -113,6 +106,6 @@ There is no build step. Edit the files directly, then:
 
 Useful places:
 
-- **Selectors and timings** are constants at the top of `content.js` (`SKIP_SELECTORS`, `AD_RECHECK_MS`, `SKIP_COOLDOWN_MS`, `VERIFY_MS`).
+- **Selectors and timings** are constants at the top of `content.js` (`SKIP_SELECTORS`, `AD_RECHECK_MS`, `SKIP_COOLDOWN_MS`, `PLAYOUT_S`, `END_MARGIN_S`).
 - **Content script logs** show up in the YouTube tab's DevTools console, prefixed with `[YT Auto Skip]`.
 - **Service worker logs** are available from the **service worker** link on the extension card in `chrome://extensions`.

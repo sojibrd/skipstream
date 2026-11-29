@@ -1,56 +1,81 @@
 // YouTube Auto Skip Ad — background service worker
-// YouTube ignores clicks made by page scripts (event.isTrusted is false). The
-// debugger API can send a real mouse click, so the content script asks for
-// one here when a Skip button is on screen.
+// Owns the skipped-ad counter and the toolbar badge, and starts the content
+// script in YouTube tabs that were already open when the extension was
+// installed or updated.
 
-// Set by content.js on the button to click.
-const TARGET_ATTR = 'data-yt-auto-skip-target';
-// Attaching shows Chrome's "started debugging this browser" bar, which can
-// shift the page; wait for the layout to settle before measuring.
-const SETTLE_MS = 150;
-
-// Runs in the page: centre of the marked button, or null when it is hidden,
-// off screen or covered by something else.
-const LOCATE_BUTTON = `(() => {
-  const b = document.querySelector('[${TARGET_ATTR}]');
-  if (!b) return null;
-  const r = b.getBoundingClientRect();
-  const x = r.left + r.width / 2;
-  const y = r.top + r.height / 2;
-  if (!r.width || !r.height || x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return null;
-  const hit = document.elementFromPoint(x, y);
-  return hit && b.contains(hit) ? { x, y } : null;
-})()`;
-
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-async function trustedClick(tabId) {
-  const target = { tabId };
-  await chrome.debugger.attach(target, '1.3');
+async function updateBadge(count) {
   try {
-    await sleep(SETTLE_MS);
-    const { result } = await chrome.debugger.sendCommand(target, 'Runtime.evaluate', {
-      expression: LOCATE_BUTTON,
-      returnByValue: true,
-    });
-    const point = result?.value;
-    if (!point) return false;
-
-    const { x, y } = point;
-    const press = { x, y, button: 'left', clickCount: 1 };
-    await chrome.debugger.sendCommand(target, 'Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
-    await chrome.debugger.sendCommand(target, 'Input.dispatchMouseEvent', { type: 'mousePressed', ...press });
-    await chrome.debugger.sendCommand(target, 'Input.dispatchMouseEvent', { type: 'mouseReleased', ...press });
-    return true;
-  } finally {
-    await chrome.debugger.detach(target).catch(() => {});
+    const text = count > 0 ? (count > 999 ? '999+' : String(count)) : '';
+    await chrome.action.setBadgeText({ text });
+    await chrome.action.setBadgeBackgroundColor({ color: '#e52d27' });
+  } catch (err) {
+    console.warn('[YT Auto Skip] Could not update badge:', err);
   }
 }
 
+async function refreshBadge() {
+  try {
+    const { skipCount = 0 } = await chrome.storage.local.get('skipCount');
+    await updateBadge(skipCount);
+  } catch (err) {
+    console.warn('[YT Auto Skip] Could not read counter:', err);
+  }
+}
+
+// Every YouTube tab reports its skips here, and the increments run one after
+// another. A read-then-write done in each tab loses a count when two tabs
+// skip at the same moment. The chain holds only work in flight, so losing it
+// when the worker stops loses nothing.
+let counterQueue = Promise.resolve();
+
+function countSkip() {
+  counterQueue = counterQueue.then(async () => {
+    const { skipCount = 0 } = await chrome.storage.local.get('skipCount');
+    await chrome.storage.local.set({ skipCount: skipCount + 1 });
+  }).catch((err) => {
+    console.warn('[YT Auto Skip] Could not update counter:', err);
+  });
+  return counterQueue;
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message?.type !== 'trustedClick' || sender.tab?.id === undefined) return false;
-  trustedClick(sender.tab.id)
-    .then((ok) => sendResponse({ ok }))
-    .catch((err) => sendResponse({ ok: false, error: String(err?.message ?? err) }));
+  if (message?.type !== 'skipped' || !sender.tab) return false;
+  (async () => {
+    await countSkip();
+    sendResponse({ ok: true });
+  })();
   return true; // reply comes asynchronously
 });
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && 'skipCount' in changes) {
+    updateBadge(changes.skipCount.newValue ?? 0);
+  }
+});
+
+// Tabs open before an install or update have no working content script: on
+// update the old copy stops itself. Start the current one in each of them.
+async function injectIntoOpenTabs() {
+  let tabs = [];
+  try {
+    tabs = await chrome.tabs.query({ url: 'https://www.youtube.com/*' });
+  } catch (err) {
+    console.warn('[YT Auto Skip] Could not list YouTube tabs:', err);
+    return;
+  }
+  await Promise.all(tabs.map(async (tab) => {
+    try {
+      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content.js'] });
+    } catch {
+      // Discarded, still loading, or showing an error page: the manifest
+      // content script runs there once the page loads.
+    }
+  }));
+}
+
+chrome.runtime.onInstalled.addListener(async ({ reason }) => {
+  await refreshBadge();
+  if (reason === 'install' || reason === 'update') await injectIntoOpenTabs();
+});
+
+chrome.runtime.onStartup.addListener(refreshBadge);

@@ -26,7 +26,7 @@ The extension isn't on the Chrome Web Store, so you load it from the source fold
 Clone the repository:
 
 ```bash
-git clone https://github.com/sojibrd/yt-auto-skip.git
+git clone https://github.com/sojibrd/skipstream.git
 ```
 
 Or open the repository on GitHub, click **Code → Download ZIP**, and unzip it.
@@ -35,7 +35,7 @@ Or open the repository on GitHub, click **Code → Download ZIP**, and unzip it.
 
 1. Open `chrome://extensions` in Chrome.
 2. Turn on **Developer mode** (top-right corner).
-3. Click **Load unpacked** and select the `yt-auto-skip` folder (the one that contains `manifest.json`).
+3. Click **Load unpacked** and select the `skipstream` folder (the one that contains `manifest.json`).
 4. Optional: click the puzzle icon in the toolbar and pin **Skipstream** so the popup is one click away.
 
 ## Usage
@@ -89,7 +89,7 @@ If the problem stays, open an issue and include the `[Skipstream]` console lines
 ## Project structure
 
 ```text
-yt-auto-skip/
+skipstream/
 ├── manifest.json     Extension manifest (Manifest V3): permissions, scripts, popup
 ├── content.js        Runs on YouTube and YouTube Music: detects ads and the Skip button, skips the ad
 ├── background.js     Service worker: counts skips, updates the badge, starts the extension in open tabs

@@ -21,21 +21,21 @@ The extension only acts once YouTube itself offers the **Skip** button, so it ne
 
 The extension isn't on the Chrome Web Store, so you load it from the source folder.
 
-### 1. Get the code
+### 1. Get the extension
 
-Clone the repository:
+Download `skipstream-v<version>.zip` from the [latest release](https://github.com/sojibrd/skipstream/releases/latest) and unzip it. It holds only the files Chrome needs.
+
+Or clone the repository to get the full source:
 
 ```bash
 git clone https://github.com/sojibrd/skipstream.git
 ```
 
-Or open the repository on GitHub, click **Code → Download ZIP**, and unzip it.
-
 ### 2. Load it in Chrome
 
 1. Open `chrome://extensions` in Chrome.
 2. Turn on **Developer mode** (top-right corner).
-3. Click **Load unpacked** and select the `skipstream` folder (the one that contains `manifest.json`).
+3. Click **Load unpacked** and select the unzipped folder, or the cloned `skipstream` folder (either way, the one that contains `manifest.json`).
 4. Optional: click the puzzle icon in the toolbar and pin **Skipstream** so the popup is one click away.
 
 ## Usage
@@ -49,7 +49,7 @@ Or open the repository on GitHub, click **Code → Download ZIP**, and unzip it.
 
 ## Updating
 
-1. Get the new code: run `git pull` in the folder, or download the ZIP again and replace the folder.
+1. Get the new version: download the ZIP from the [latest release](https://github.com/sojibrd/skipstream/releases/latest) and replace the folder's files, or run `git pull` in a cloned folder.
 2. Open `chrome://extensions` and click the reload icon (↻) on the **Skipstream** card.
 YouTube and YouTube Music tabs that are already open pick up the new version on their own; there is no need to reload them.
 

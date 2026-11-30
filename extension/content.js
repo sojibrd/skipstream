@@ -49,6 +49,13 @@
   let checkQueued = false;
   let recheckTimer = 0;
   let stopped = false;
+  // Set once the current ad has been reported as stuck, so it is reported once.
+  let stuckReported = false;
+
+  // YouTube shows the Skip button about 5 s into an ad. Past this point, an
+  // ad still not skipped because of its button is worth one line in the
+  // console: it names what was found, so a YouTube change can be fixed.
+  const STUCK_AFTER_S = 6;
 
   function scheduleRecheck() {
     if (recheckTimer) return;
@@ -61,9 +68,23 @@
   function runCheck() {
     checkQueued = false;
     if (stopped || !enabled || !contextAlive()) return;
+    const result = skipper.check();
     // While an ad is on screen, keep checking: the Skip button may fade in,
     // or a second ad may follow the one just skipped.
-    if (skipper.check() !== 'idle') scheduleRecheck();
+    if (result !== 'idle') scheduleRecheck();
+    if (result === 'waiting') reportIfStuck();
+    else stuckReported = false;
+  }
+
+  function reportIfStuck() {
+    if (stuckReported) return;
+    const { reason, adTime, detail } = skipper.diagnose();
+    if ((reason !== 'no-button' && reason !== 'button-hidden') || !(adTime > STUCK_AFTER_S)) return;
+    stuckReported = true;
+    const why = reason === 'no-button'
+      ? 'no Skip button found (a non-skippable ad, or YouTube renamed the button)'
+      : 'the Skip button is there but hidden';
+    console.warn(`[Skipstream] Ad not skipped ${adTime}s in: ${why}. ${detail}`);
   }
 
   // Many mutations arrive in bursts; run at most one check per burst.

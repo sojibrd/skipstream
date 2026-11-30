@@ -8,7 +8,7 @@ A Chrome extension that skips skippable ads on YouTube and YouTube Music as soon
 
 - Skips a skippable ad as soon as its **Skip** button appears, usually in about a second.
 - Works on `www.youtube.com` and `music.youtube.com`, including while YouTube Music plays from the bottom bar with the player page closed.
-- Works with two ads in a row (ad pods) and with ads in the middle of long videos (mid-rolls).
+- Works with two ads in a row (ad pods) and with ads in the middle of long videos (mid-rolls). When the screen between two ads offers **Skip**, the second ad is skipped as soon as it starts, without waiting for its own button.
 - Popup with an on/off switch, a count of skipped ads, and a reset button.
 - No tracking: nothing leaves your browser.
 
@@ -71,7 +71,7 @@ The extension sends no data anywhere. It stores only two values in Chrome's loca
 ## Limitations
 
 - Only skippable ads are skipped, and only once the **Skip** button appears. Non-skippable ads play as usual.
-- After some ads YouTube shows a card (for example "Sign up") with its own **Skip** button and no video. The extension leaves it alone, because only a real click gets past it and that would make Chrome show a "started debugging this browser" bar. YouTube removes the card by itself after a few seconds, or you can click **Skip** on it.
+- After some ads YouTube shows a card (for example "Sign up") with its own **Skip** button and no video. The extension doesn't click it, because only a real click gets past it and that would make Chrome show a "started debugging this browser" bar. The card stays for a few seconds, or you can click **Skip** on it. If another ad follows the card, that ad is skipped as soon as it starts.
 - Works on `www.youtube.com` and `music.youtube.com` only, not on `m.youtube.com` or YouTube videos embedded on other websites.
 - Many YouTube Music ads are audio ads with no **Skip** button; those play as usual.
 - Built for desktop Google Chrome.

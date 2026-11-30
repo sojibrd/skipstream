@@ -14,7 +14,8 @@ the file under 50 lines; split by topic past that.
 - `Skipper` — the module in `extension/skipper.js` that decides whether the ad on screen can be skipped right now, and skips it. It holds every rule that depends on how YouTube builds its player: the Skip button selectors, visibility, the cooldown and the seek. `extension/content.js` only decides *when* to ask it. (architecture review, 2026-11-29)
 - `Skip button` — the button YouTube itself shows on a skippable ad, usually about 5 seconds in. The Skipper acts only once it is visible inside the player; ads without one are never touched. (architecture review, 2026-11-29)
 - `Ad left to play` — the ad video still has a real part ahead of it: it has media, and it is more than half a second from its end. An ad about to end by itself is left to finish. (architecture review, 2026-11-29)
-- `Post-ad card` — the short screen YouTube sometimes shows after an ad, with its own Skip button but no video. The Skipper leaves it alone: only a real click gets past it, and YouTube removes it after a few seconds. (architecture review, 2026-11-29)
+- ~~`Post-ad card` — the short screen YouTube sometimes shows after an ad, with its own Skip button but no video. The Skipper leaves it alone: only a real click gets past it, and YouTube removes it after a few seconds. (architecture review, 2026-11-29)~~
+- `Post-ad card` — the short screen YouTube sometimes shows after an ad, with its own Skip button but no video (its media duration is unknown). The Skipper doesn't click it, since only a real click gets past it, but takes its Skip button as YouTube's offer to skip the next ad of the same break, and skips that ad as soon as it starts. Not: an ad near its end that still shows its own Skip button. (developer, 2026-11-30: the second ad of a pair kept playing because the card's Skip was never pressed)
 
 ## Project layout
 

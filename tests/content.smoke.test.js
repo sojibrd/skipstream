@@ -38,3 +38,31 @@ test('content.js does nothing while Auto Skip is off', async () => {
   assert.deepEqual(t.media.seeks, []);
   assert.equal(t.messages.length, 0);
 });
+
+function loadWithWarnings(pageOptions) {
+  const page = makePage(pageOptions);
+  const warnings = [];
+  page.window.chrome = {
+    runtime: { id: 'test', sendMessage: async () => ({ ok: true }) },
+    storage: { local: { get: async () => ({ enabled: true }) }, onChanged: { addListener() {}, removeListener() {} } },
+  };
+  page.window.console.warn = (...args) => warnings.push(args.join(' '));
+  page.window.eval(source('content.js'));
+  const done = () => { page.window.__ytAutoSkipStop?.(); page.window.close(); };
+  return { ...page, warnings, done };
+}
+
+test('an ad stuck past 6 s without a Skip button is reported once, with the reason', async () => {
+  const t = loadWithWarnings({ withButton: false, currentTime: 7 });
+  await new Promise((resolve) => setTimeout(resolve, 700)); // several rechecks
+  t.done();
+  assert.equal(t.warnings.length, 1);
+  assert.match(t.warnings[0], /\[Skipstream\] Ad not skipped 7s in: no Skip button found/);
+});
+
+test('an ad without a Skip button yet, under 6 s in, is not reported', async () => {
+  const t = loadWithWarnings({ withButton: false, currentTime: 3 });
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  t.done();
+  assert.equal(t.warnings.length, 0);
+});

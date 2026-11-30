@@ -15,6 +15,9 @@
 //                cooldown, or the post-ad card); call check() again soon,
 //                because the Skip button fades in without a DOM change
 //     'skipped'  the ad was moved to its end and onSkip() was called
+//   An ad is skipped once its own Skip button shows, or as soon as it starts
+//   when the post-ad card before it, in the same ad break, offered Skip.
+//   diagnose() explains, without acting, why check() would not skip now.
 //   SkipstreamSkipper.PLAYER_SELECTOR is the player the caller should observe.
 
 (() => {
@@ -47,14 +50,22 @@
   // the bottom bar, but the ad and its Skip button still run inside it.
   // Hidden states the player itself sets (the button fading in, a hidden
   // container) still count as not shown.
-  const isVisible = (el, player) => {
-    if (!el.isConnected) return false;
+  // Returns the element inside the player that hides `el`, and how, or null
+  // when `el` is shown.
+  const hiddenBy = (el, player) => {
+    if (!el.isConnected) return { node: el, how: 'not in the page' };
     for (let node = el; node && node !== player.parentElement; node = node.parentElement) {
       const style = getComputedStyle(node);
-      if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') return false;
+      if (style.display === 'none') return { node, how: 'display:none' };
+      if (style.visibility === 'hidden') return { node, how: 'visibility:hidden' };
+      if (style.opacity === '0') return { node, how: 'opacity:0' };
     }
-    return true;
+    return null;
   };
+  const isVisible = (el, player) => hiddenBy(el, player) === null;
+
+  const describe = (el) =>
+    `<${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${typeof el.className === 'string' && el.className ? ` class="${el.className.trim().slice(0, 80)}"` : ''}>`;
 
   const findSkipButton = (player) => {
     for (const selector of SKIP_SELECTORS) {
@@ -67,23 +78,46 @@
 
   // True while the ad video still has a real part left to play: not the
   // post-ad card (it has no media), and not an ad that is about to end anyway.
-  // The card is left alone: YouTube ignores clicks made by a script, and a
-  // real click needs the debugger API, whose "started debugging this browser"
-  // bar was judged worse than the card. YouTube removes the card by itself
-  // after a few seconds.
   const adLeftToPlay = (video) =>
     Boolean(video) && Number.isFinite(video.duration) && video.currentTime < video.duration - END_MARGIN_S;
 
+  // The post-ad card: the screen between ads, with no media behind it.
+  const isPostAdCard = (video) => !video || !Number.isFinite(video.duration);
+
   function createSkipper({ root, now, onSkip }) {
     let lastSkipAt = -Infinity;
+    // Set when a post-ad card offered a Skip button. Pressing it would skip
+    // the next ad of the same break, but YouTube ignores clicks made by a
+    // script, and a real click needs the debugger API, whose "started
+    // debugging this browser" bar was judged worse. So the card's button is
+    // taken as YouTube's offer, and the next ad is skipped as soon as it
+    // starts, without waiting for its own Skip button. Cleared when the ad
+    // break ends.
+    let nextAdOffered = false;
 
     function check() {
       const player = root.querySelector(PLAYER_SELECTOR);
-      if (!player || !player.classList.contains(AD_SHOWING_CLASS)) return 'idle';
-      if (now() - lastSkipAt < SKIP_COOLDOWN_MS) return 'waiting';
-
+      if (!player || !player.classList.contains(AD_SHOWING_CLASS)) {
+        nextAdOffered = false;
+        return 'idle';
+      }
       const video = player.querySelector('video');
+      if (isPostAdCard(video)) {
+        if (findSkipButton(player)) nextAdOffered = true;
+        return 'waiting';
+      }
+      if (now() - lastSkipAt < SKIP_COOLDOWN_MS) return 'waiting';
       if (!adLeftToPlay(video)) return 'waiting';
+
+      if (nextAdOffered) {
+        // A new ad after a card that offered Skip: skip it now.
+        nextAdOffered = false;
+        lastSkipAt = now();
+        video.currentTime = video.duration - PLAYOUT_S;
+        onSkip();
+        return 'skipped';
+      }
+
       const button = findSkipButton(player);
       if (!button) return 'waiting';
 
@@ -104,7 +138,35 @@
       return 'skipped';
     }
 
-    return { check };
+    // Explains, without changing anything, why check() would not skip right
+    // now: { reason, adTime, detail }. reason is one of 'no-ad', 'cooldown',
+    // 'no-media' (post-ad card or ad ending), 'no-button', 'button-hidden' or
+    // 'ready'. For the two button reasons, detail says what was found, so a
+    // YouTube change to the Skip button can be pinned down from one log line.
+    function diagnose() {
+      const player = root.querySelector(PLAYER_SELECTOR);
+      if (!player || !player.classList.contains(AD_SHOWING_CLASS)) return { reason: 'no-ad' };
+      const video = player.querySelector('video');
+      const adTime = video ? Number(video.currentTime.toFixed(1)) : null;
+      const duration = video ? video.duration : NaN;
+      if (now() - lastSkipAt < SKIP_COOLDOWN_MS) return { reason: 'cooldown', adTime };
+      if (!adLeftToPlay(video)) return { reason: 'no-media', adTime, detail: `duration ${duration}` };
+
+      const candidates = SKIP_SELECTORS.flatMap((s) => [...player.querySelectorAll(s)]);
+      if (!candidates.length) {
+        const skipLike = [...player.querySelectorAll('[class*="skip" i], [id*="skip" i]')].map(describe);
+        return { reason: 'no-button', adTime, detail: `duration ${duration}; skip-like elements: ${skipLike.join(' ') || 'none'}` };
+      }
+      if (findSkipButton(player)) return { reason: 'ready', adTime };
+      const hidden = hiddenBy(candidates[0], player);
+      return {
+        reason: 'button-hidden',
+        adTime,
+        detail: `${describe(candidates[0])} hidden by ${describe(hidden.node)} (${hidden.how}); duration ${duration}`,
+      };
+    }
+
+    return { check, diagnose };
   }
 
   globalThis.SkipstreamSkipper = { createSkipper, PLAYER_SELECTOR };

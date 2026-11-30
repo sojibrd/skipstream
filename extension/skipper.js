@@ -87,25 +87,38 @@
   function createSkipper({ root, now, onSkip }) {
     let lastSkipAt = -Infinity;
     // Set when a post-ad card offered a Skip button. Pressing it would skip
-    // the next ad of the same break, but YouTube ignores clicks made by a
-    // script, and a real click needs the debugger API, whose "started
-    // debugging this browser" bar was judged worse. So the card's button is
-    // taken as YouTube's offer, and the next ad is skipped as soon as it
-    // starts, without waiting for its own Skip button. Cleared when the ad
-    // break ends.
+    // the next ad of the same break. YouTube may ignore the click below (it
+    // ignores scripted clicks on an ad's own Skip button), and a real click
+    // needs the debugger API, whose "started debugging this browser" bar was
+    // judged worse. So the card's button is also taken as YouTube's offer,
+    // and the next ad is skipped as soon as it starts, without waiting for
+    // its own Skip button. Cleared when the ad break ends.
     let nextAdOffered = false;
+    // The card button already clicked, so each card is clicked once.
+    let clickedCardButton = null;
 
     function check() {
       const player = root.querySelector(PLAYER_SELECTOR);
       if (!player || !player.classList.contains(AD_SHOWING_CLASS)) {
         nextAdOffered = false;
+        clickedCardButton = null;
         return 'idle';
       }
       const video = player.querySelector('video');
       if (isPostAdCard(video)) {
-        if (findSkipButton(player)) nextAdOffered = true;
+        const button = findSkipButton(player);
+        if (button) {
+          nextAdOffered = true;
+          // Try to close the card. If YouTube accepts the scripted click,
+          // the card ends at once; if not, nothing changes.
+          if (button !== clickedCardButton) {
+            clickedCardButton = button;
+            try { button.click(); } catch {}
+          }
+        }
         return 'waiting';
       }
+      clickedCardButton = null;
       if (now() - lastSkipAt < SKIP_COOLDOWN_MS) return 'waiting';
       if (!adLeftToPlay(video)) return 'waiting';
 

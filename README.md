@@ -71,7 +71,7 @@ The extension sends no data anywhere. It stores only two values in Chrome's loca
 ## Limitations
 
 - Only skippable ads are skipped, and only once the **Skip** button appears. Non-skippable ads play as usual.
-- After some ads YouTube shows a card (for example "Sign up") with its own **Skip** button and no video. The extension doesn't click it, because only a real click gets past it and that would make Chrome show a "started debugging this browser" bar. The card stays for a few seconds, or you can click **Skip** on it. If another ad follows the card, that ad is skipped as soon as it starts.
+- After some ads YouTube shows a card (for example "Sign up") with its own **Skip** button and no video. The extension clicks its **Skip** once; if YouTube ignores that click (it ignores scripted clicks on an ad's own Skip button), the card stays a few seconds, because a guaranteed click would make Chrome show a "started debugging this browser" bar. You can always click **Skip** on it yourself. If another ad follows the card, that ad is skipped as soon as it starts.
 - Works on `www.youtube.com` and `music.youtube.com` only, not on `m.youtube.com` or YouTube videos embedded on other websites.
 - Many YouTube Music ads are audio ads with no **Skip** button; those play as usual.
 - Built for desktop Google Chrome.

@@ -181,3 +181,26 @@ test('An ad ending by itself with its Skip button showing is not taken for a car
   assert.equal(t.skipper.check(), 'waiting');
   assert.deepEqual(t.media.seeks, []);
 });
+
+test("Post-ad card: its Skip button is clicked once, and the click isn't counted as a skip", () => {
+  const t = setup({ duration: NaN, currentTime: 0 });
+  let clicks = 0;
+  t.button.addEventListener('click', () => { clicks += 1; });
+  t.skipper.check();
+  t.skipper.check();
+  t.skipper.check();
+  assert.equal(clicks, 1);
+  assert.equal(t.skips(), 0);
+});
+
+test('Post-ad card: the next card in the same break is clicked again', () => {
+  const t = setup({ duration: NaN, currentTime: 0 });
+  let clicks = 0;
+  t.button.addEventListener('click', () => { clicks += 1; });
+  t.skipper.check(); // card 1, clicked
+  t.media.duration = 30; t.media.currentTime = 0.2; t.media.src = 'https://example.test/ad-2.mp4';
+  t.skipper.check(); // ad 2, skipped at once (button still shown, as YouTube reuses it)
+  t.media.duration = NaN; t.media.currentTime = 0;
+  t.skipper.check(); // card 2, same button element
+  assert.equal(clicks, 2);
+});

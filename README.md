@@ -121,7 +121,7 @@ Run `.\scripts\package-extension.ps1` in PowerShell. It zips the contents of `ex
 
 There is no build step. Edit the files in `extension/` directly, then:
 
-1. Run the tests: `npm install` once, then `npm test`. They load `skipper.js` and `content.js` into a simulated YouTube player, and `background.js` with a stand-in for the `chrome` APIs, so they need no browser.
+1. Run the tests: `npm install` once, then `npm test`. They load `skipper.js` and `content.js` into a simulated YouTube player, and `background.js` with a stand-in for the `chrome` APIs, so they need no browser. GitHub Actions also runs them on every push and pull request (`.github/workflows/test.yml`).
 2. Click the reload icon (↻) on the extension card in `chrome://extensions`.
 3. Reload the YouTube or YouTube Music tab.
 
